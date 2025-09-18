@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX Latency Tester</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple spinner animation */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl">
+        <div class="p-8">
+            <!-- Configuration Screen -->
+            <div id="config-screen">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">UX Latency Tester</h1>
+                <p class="text-gray-600 mb-6">Set a latency value to simulate network delay.</p>
+                <div class="mb-4">
+                    <label for="latency" class="block text-sm font-medium text-gray-700 mb-2">Latency (in milliseconds)</label>
+                    <input type="number" id="latency" name="latency" value="1000" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                </div>
+                <button id="start-btn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    Start Engagement
+                </button>
+            </div>
+
+            <!-- Loading Screen -->
+            <div id="loading-screen" class="hidden flex flex-col items-center justify-center py-12">
+                <div class="spinner mb-4"></div>
+                <p class="text-gray-600">Loading...</p>
+                <p id="timer" class="text-sm text-gray-500 mt-2">0 ms</p>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h2 class="mt-4 text-2xl font-bold text-gray-900">Engagement Started</h2>
+                <p class="text-gray-600 mt-2">The simulated latency period has completed.</p>
+                <p id="elapsed-time-result" class="text-gray-500 mt-2"></p>
+                <button id="restart-btn" class="mt-8 bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition">
+                    Restart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get elements
+        const configScreen = document.getElementById('config-screen');
+        const loadingScreen = document.getElementById('loading-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const latencyInput = document.getElementById('latency');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerElement = document.getElementById('timer');
+        const elapsedTimeResultElement = document.getElementById('elapsed-time-result');
+
+        let timerInterval;
+
+        // Handle Start Button Click
+        startBtn.addEventListener('click', () => {
+            const latency = parseInt(latencyInput.value, 10) || 0;
+            const startTime = Date.now();
+
+            // Hide config and show loader
+            configScreen.classList.add('hidden');
+            loadingScreen.classList.remove('hidden');
+            loadingScreen.classList.add('flex');
+
+            // Start the timer
+            timerInterval = setInterval(() => {
+                const elapsedTime = Date.now() - startTime;
+                timerElement.textContent = `${elapsedTime} ms`;
+            }, 10);
+
+
+            // Wait for the specified latency
+            setTimeout(() => {
+                // Stop the timer and ensure final time is accurate
+                clearInterval(timerInterval);
+                timerElement.textContent = `${latency} ms`;
+
+                // Set the final elapsed time on the result screen
+                elapsedTimeResultElement.textContent = `Time elapsed: ${latency} ms`;
+
+                // Hide loader and show result
+                loadingScreen.classList.remove('flex');
+                loadingScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+            }, latency);
+        });
+
+        // Handle Restart Button Click
+        restartBtn.addEventListener('click', () => {
+            // Hide result and show config
+            resultScreen.classList.add('hidden');
+            configScreen.classList.remove('hidden');
+            // Reset timer text
+            timerElement.textContent = '0 ms';
+            elapsedTimeResultElement.textContent = ''; // Clear the result text
+        });
+    </script>
+
+</body>
+</html>
+
