@@ -10,121 +10,241 @@
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Simple spinner animation */
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.1);
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            border-left-color: #09f;
+            border-left-color: #4f46e5; /* Indigo */
             animation: spin 1s ease infinite;
         }
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .blurred-text {
+            filter: blur(6px);
+            cursor: pointer;
+            transition: filter 0.2s ease-in-out;
         }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+<body class="bg-gray-100 py-12 px-4">
 
-    <div id="app" class="w-full max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl">
-        <div class="p-8">
-            <!-- Configuration Screen -->
-            <div id="config-screen">
-                <h1 class="text-2xl font-bold text-gray-900 mb-2">UX Latency Tester</h1>
-                <p class="text-gray-600 mb-6">Set a latency value to simulate network delay.</p>
-                <div class="mb-4">
-                    <label for="latency" class="block text-sm font-medium text-gray-700 mb-2">Latency (in milliseconds)</label>
-                    <input type="number" id="latency" name="latency" value="1000" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+    <main class="w-full max-w-lg mx-auto">
+        <div id="app" class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="p-8">
+                <!-- Configuration Screen -->
+                <div id="config-screen">
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">UX Latency Tester</h1>
+                    <p class="text-gray-600 mb-6">Set a latency value and choose a mode to simulate network delay.</p>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Test Mode</label>
+                        <fieldset class="mt-2">
+                            <legend class="sr-only">Test mode</legend>
+                            <div class="space-y-2">
+                                <div class="flex items-center"><input id="mode-blind-random" name="test-mode" type="radio" value="Blind Test (Random Value)" checked class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"><label for="mode-blind-random" class="ml-3 block text-sm font-medium text-gray-700">Blind Test (Random Value)</label></div>
+                                <div class="flex items-center"><input id="mode-blind" name="test-mode" type="radio" value="Blind Test (Set Value)" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"><label for="mode-blind" class="ml-3 block text-sm font-medium text-gray-700">Blind Test (Set Value)</label></div>
+                                <div class="flex items-center"><input id="mode-visible" name="test-mode" type="radio" value="Visible Timer" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"><label for="mode-visible" class="ml-3 block text-sm font-medium text-gray-700">Visible Timer</label></div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="latency" class="block text-sm font-medium text-gray-700 mb-2">Latency (in milliseconds)</label>
+                        <input type="number" id="latency" name="latency" value="1000" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition disabled:bg-gray-100">
+                    </div>
+                    <button id="start-btn" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">Start Engagement</button>
                 </div>
-                <button id="start-btn" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
-                    Start Engagement
-                </button>
-            </div>
 
-            <!-- Loading Screen -->
-            <div id="loading-screen" class="hidden flex flex-col items-center justify-center py-12">
-                <div class="spinner mb-4"></div>
-                <p class="text-gray-600">Loading...</p>
-                <p id="timer" class="text-sm text-gray-500 mt-2">0 ms</p>
-            </div>
+                <!-- Loading Screen -->
+                <div id="loading-screen" class="hidden flex flex-col items-center justify-center py-12">
+                    <div class="spinner mb-4"></div>
+                    <p class="text-gray-600">Loading...</p>
+                    <p id="timer" class="text-sm text-gray-500 mt-2">0 ms</p>
+                </div>
 
-            <!-- Result Screen -->
-            <div id="result-screen" class="hidden text-center py-12">
-                <svg class="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <h2 class="mt-4 text-2xl font-bold text-gray-900">Engagement Started</h2>
-                <p class="text-gray-600 mt-2">The simulated latency period has completed.</p>
-                <p id="elapsed-time-result" class="text-gray-500 mt-2"></p>
-                <button id="restart-btn" class="mt-8 bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition">
-                    Restart
-                </button>
+                <!-- Feedback Screen -->
+                <div id="feedback-screen" class="hidden text-center py-12">
+                    <svg class="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <h2 class="mt-4 text-2xl font-bold text-gray-900">Engagement Started</h2>
+                    <div class="text-gray-500 mt-2 mb-6">
+                        <span>Time elapsed: </span>
+                        <span id="elapsed-time-value"></span>
+                    </div>
+
+                    <h3 class="text-md font-medium text-gray-800 mb-4">Rate this interaction</h3>
+                    <div id="rating-buttons" class="flex justify-center items-center space-x-2 sm:space-x-3">
+                        <button data-rating="1" class="rating-btn h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center border-2 border-red-500 text-red-600 rounded-full hover:bg-red-50 transition-colors font-medium">1</button>
+                        <button data-rating="2" class="rating-btn h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center border-2 border-orange-500 text-orange-600 rounded-full hover:bg-orange-50 transition-colors font-medium">2</button>
+                        <button data-rating="3" class="rating-btn h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center border-2 border-yellow-500 text-yellow-600 rounded-full hover:bg-yellow-50 transition-colors font-medium">3</button>
+                        <button data-rating="4" class="rating-btn h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center border-2 border-lime-500 text-lime-600 rounded-full hover:bg-lime-50 transition-colors font-medium">4</button>
+                        <button data-rating="5" class="rating-btn h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center border-2 border-green-500 text-green-600 rounded-full hover:bg-green-50 transition-colors font-medium">5</button>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mt-2 max-w-xs mx-auto">
+                        <span>Unacceptably Slow</span>
+                        <span>Instant</span>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+
+        <!-- Results Log -->
+        <div id="results-log-container" class="mt-10 hidden">
+            <div class="flex justify-between items-center mb-4">
+                 <h2 class="text-xl font-bold text-gray-800">Results Log</h2>
+                 <button id="copy-btn" class="bg-gray-200 text-gray-800 font-semibold py-1 px-3 rounded-md hover:bg-gray-300 active:bg-gray-400 transition text-sm">
+                    Copy Results
+                 </button>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mode</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Latency (ms)</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-log-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Log entries will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 
     <script>
-        // Get elements
         const configScreen = document.getElementById('config-screen');
         const loadingScreen = document.getElementById('loading-screen');
-        const resultScreen = document.getElementById('result-screen');
+        const feedbackScreen = document.getElementById('feedback-screen');
         const latencyInput = document.getElementById('latency');
         const startBtn = document.getElementById('start-btn');
-        const restartBtn = document.getElementById('restart-btn');
         const timerElement = document.getElementById('timer');
-        const elapsedTimeResultElement = document.getElementById('elapsed-time-result');
+        const elapsedTimeValueElement = document.getElementById('elapsed-time-value');
+        const testModeRadios = document.querySelectorAll('input[name="test-mode"]');
+        const ratingButtons = document.querySelectorAll('.rating-btn');
+        const resultsLogContainer = document.getElementById('results-log-container');
+        const resultsLogBody = document.getElementById('results-log-body');
+        const copyBtn = document.getElementById('copy-btn');
 
         let timerInterval;
+        let currentTest = {};
 
-        // Handle Start Button Click
-        startBtn.addEventListener('click', () => {
-            const latency = parseInt(latencyInput.value, 10) || 0;
-            const startTime = Date.now();
+        function switchScreen(from, to) {
+            from.classList.add('hidden');
+            to.classList.remove('hidden');
+        }
 
-            // Hide config and show loader
-            configScreen.classList.add('hidden');
-            loadingScreen.classList.remove('hidden');
-            loadingScreen.classList.add('flex');
+        // Function to update the disabled state of the latency input
+        function updateLatencyInputState() {
+            const selectedMode = document.querySelector('input[name="test-mode"]:checked').value;
+            latencyInput.disabled = selectedMode === 'Blind Test (Random Value)';
+        }
 
-            // Start the timer
-            timerInterval = setInterval(() => {
-                const elapsedTime = Date.now() - startTime;
-                timerElement.textContent = `${elapsedTime} ms`;
-            }, 10);
-
-
-            // Wait for the specified latency
-            setTimeout(() => {
-                // Stop the timer and ensure final time is accurate
-                clearInterval(timerInterval);
-                timerElement.textContent = `${latency} ms`;
-
-                // Set the final elapsed time on the result screen
-                elapsedTimeResultElement.textContent = `Time elapsed: ${latency} ms`;
-
-                // Hide loader and show result
-                loadingScreen.classList.remove('flex');
-                loadingScreen.classList.add('hidden');
-                resultScreen.classList.remove('hidden');
-            }, latency);
+        testModeRadios.forEach(radio => {
+            radio.addEventListener('change', updateLatencyInputState);
         });
 
-        // Handle Restart Button Click
-        restartBtn.addEventListener('click', () => {
-            // Hide result and show config
-            resultScreen.classList.add('hidden');
-            configScreen.classList.remove('hidden');
-            // Reset timer text
-            timerElement.textContent = '0 ms';
-            elapsedTimeResultElement.textContent = ''; // Clear the result text
+        // Set the initial state when the page loads
+        updateLatencyInputState();
+
+        startBtn.addEventListener('click', () => {
+            const selectedModeValue = document.querySelector('input[name="test-mode"]:checked').value;
+            let latency;
+
+            if (selectedModeValue === 'Blind Test (Random Value)') {
+                latency = Math.floor(Math.random() * (3000 - 100 + 1)) + 100;
+            } else {
+                latency = parseInt(latencyInput.value, 10) || 0;
+            }
+            currentTest = { mode: selectedModeValue, latency: latency };
+
+            if (selectedModeValue === 'Visible Timer') {
+                const startTime = Date.now();
+                switchScreen(configScreen, loadingScreen);
+                timerInterval = setInterval(() => {
+                    timerElement.textContent = `${Date.now() - startTime} ms`;
+                }, 10);
+                setTimeout(() => {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = `${latency} ms`;
+                    elapsedTimeValueElement.textContent = `${latency} ms`;
+                    elapsedTimeValueElement.classList.remove('blurred-text');
+                    switchScreen(loadingScreen, feedbackScreen);
+                }, latency);
+            } else {
+                startBtn.disabled = true;
+                startBtn.textContent = 'Testing...';
+                setTimeout(() => {
+                    elapsedTimeValueElement.textContent = `${latency} ms`;
+                    elapsedTimeValueElement.classList.add('blurred-text');
+                    switchScreen(configScreen, feedbackScreen);
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Start Engagement';
+                }, latency);
+            }
+        });
+        
+        ratingButtons.forEach(button => {
+            button.addEventListener('click', (event) => {
+                const feedback = event.target.dataset.rating;
+                logResult(currentTest.mode, currentTest.latency, feedback);
+                switchScreen(feedbackScreen, configScreen);
+            });
+        });
+
+        function logResult(mode, latency, feedback) {
+            if (resultsLogContainer.classList.contains('hidden')) {
+                resultsLogContainer.classList.remove('hidden');
+            }
+            const newRow = `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${mode}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${latency}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">${feedback}</td>
+                </tr>
+            `;
+            resultsLogBody.insertAdjacentHTML('beforeend', newRow);
+        }
+
+        copyBtn.addEventListener('click', () => {
+            const rows = resultsLogBody.querySelectorAll('tr');
+            let tsvContent = "Mode\tLatency (ms)\tFeedback\n";
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowData = Array.from(cells).map(cell => cell.textContent.trim());
+                tsvContent += rowData.join('\t') + '\n';
+            });
+            
+            const textArea = document.createElement('textarea');
+            textArea.value = tsvContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Results';
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy results: ', err);
+                copyBtn.textContent = 'Error!';
+                 setTimeout(() => {
+                    copyBtn.textContent = 'Copy Results';
+                }, 2000);
+            }
+            document.body.removeChild(textArea);
+        });
+
+        elapsedTimeValueElement.addEventListener('click', () => {
+            elapsedTimeValueElement.classList.remove('blurred-text');
         });
     </script>
 
 </body>
 </html>
+
 
